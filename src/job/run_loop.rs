@@ -27,9 +27,11 @@ pub async fn run(setup: &Setup) -> AppResult<()> {
             let route = setup.proxy_for(slot);
             slot += 1;
             match refresh(row, route).await {
-                Ok(()) => lg(&format!(
-                    "The key {} is still active with its balance",
-                    mask_key(&row.key)
+                Ok(proved) => lg(&format!(
+                    "The key {} answered {} on {}",
+                    mask_key(&row.key),
+                    clean_text(&proved.answer, "the endpoint"),
+                    proved.model
                 )),
                 Err(err) => lr(&format!(
                     "The account {} stopped {}",
@@ -45,7 +47,10 @@ pub async fn run(setup: &Setup) -> AppResult<()> {
     }
 }
 
-async fn refresh(row: &Session, route: Option<&crate::net::proxy::Proxy>) -> AppResult<()> {
+async fn refresh(
+    row: &Session,
+    route: Option<&crate::net::proxy::Proxy>,
+) -> AppResult<crate::gauge::Proved> {
     if let Some(route) = route {
         ly(&format!("Using proxy {}", route.masked()));
     }
@@ -58,6 +63,5 @@ async fn refresh(row: &Session, route: Option<&crate::net::proxy::Proxy>) -> App
         crate::ledger::fund(&client, row.key_id).await?;
     }
 
-    crate::gauge::verify_key(&row.key, route).await?;
-    Ok(())
+    crate::gauge::verify_key(&row.key, route).await
 }
