@@ -24,6 +24,13 @@ impl AppError {
     }
 }
 
+impl AppError {
+    pub fn limited(&self) -> bool {
+        let text = self.to_string().to_ascii_lowercase();
+        text.contains("rate limited") || text.contains("too many")
+    }
+}
+
 impl From<reqwest::Error> for AppError {
     fn from(err: reqwest::Error) -> AppError {
         if err.is_timeout() {
@@ -95,6 +102,12 @@ mod tests {
         let text = refusal("SOMETHING_NEW from the gateway");
         assert_eq!(text, "the endpoint refused the request");
         assert!(!text.contains("SOMETHING_NEW"));
+    }
+
+    #[test]
+    fn a_limited_sentence_is_recognised() {
+        assert!(AppError::api("the signup was refused: the request was rate limited").limited());
+        assert!(!AppError::api("the new key was not active").limited());
     }
 
     #[test]
