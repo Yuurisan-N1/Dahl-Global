@@ -42,12 +42,12 @@ pub async fn once(setup: &Setup, route: Option<&Proxy>, site: &HttpClient) -> Ap
         ));
     }
 
-    match crate::gauge::verify_key(&born.key_token, route).await? {
-        crate::gauge::Proved::Answered => lg("The new api key was accepted by the endpoint"),
-        crate::gauge::Proved::Busy => {
-            ly("The model is full right now so the key was proved by the account")
-        }
-    }
+    let proved = crate::gauge::verify_key(&born.key_token, route).await?;
+    lg(&format!(
+        "The new api key answered {} on {}",
+        clean_text(&proved.answer, "the endpoint"),
+        proved.model
+    ));
 
     crate::support::cfg::loader::append_key(&setup.apikey_path(), &born.key_token)?;
 
