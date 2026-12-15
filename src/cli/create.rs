@@ -33,6 +33,10 @@ pub async fn run(setup: &Setup, count: usize) -> AppResult<()> {
                             index + 1,
                             clean_text(&err.to_string(), "for an unknown reason")
                         ));
+                        if err.limited() {
+                            countdown(RETRY_PAUSE_SECS, "A fresh account starts in").await;
+                            continue;
+                        }
                         countdown(RETRY_PAUSE_SECS, "Same account resumes in").await;
                     }
                 }
