@@ -1,0 +1,71 @@
+Dahl client HOWTO
+
+Short version, five steps.
+
+
+1. INSTALL RUST
+   Windows, Linux, macOS: https://rustup.rs
+   Reopen the terminal afterwards and check:
+       rustc --version
+
+2. FILL THE FILES
+   config.json already holds the sleep of one hour. Change it only if you want
+   a different pause between cycles.
+
+   proxy.txt holds one proxy per line. Fill it before the first run, because
+   the signup endpoint rate limits a bare address and the batch will stall:
+       http://user:pass@host:port
+       socks5://user:pass@host:port
+
+   solver/solver.yaml holds the solver address. Leave it alone unless the
+   address changes.
+
+   apikey.txt and session.json are written by the bot. Leave them alone.
+
+3. BUILD
+       cargo build --release
+   or let the wrapper do it:
+       ./run.sh build
+
+4. CREATE A BATCH OF ACCOUNTS
+       ./run.sh create 10
+   or the older name for the same thing:
+       ./run.sh enroll 10
+
+   Each account is created, funded with the full grant, proved with a chat
+   request, and written to apikey.txt. If one account fails, the bot shows a
+   thirty second countdown and retries the same account.
+
+5. KEEP IT RUNNING
+       ./run.sh bg
+   Follow the log:
+       tail -f dahl-bot.log
+   Stop it:
+       ./run.sh stop
+
+
+WHAT THE FILES MEAN
+
+apikey.txt    one working key per line. Every key in this file already passed
+              the login, the grant, and the chat probe.
+
+session.json  one row per account: username, fingerprint, key, key id, user id,
+              the timestamp, and the browser device that was used.
+
+config.json   sleep_seconds is the pause between cycles.
+
+proxy.txt     one proxy per line, empty means direct.
+
+dahl-bot.log  written when the bot runs in the background.
+
+
+COMMANDS
+
+create N      mint N accounts, then sleep and repeat
+enroll N      older name for create
+run           refresh the stored accounts and their keys
+probe         read the public model list and check the stored key
+selftest      check the masks, the headers, and the grant size
+check         read every input file and report the counts
+
+Running the bot with no command only prints the usage line.
